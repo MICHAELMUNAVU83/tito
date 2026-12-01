@@ -198,12 +198,13 @@
         <div class="pointer-events-none absolute -bottom-52 -right-24 font-display text-[34rem] italic leading-none text-bone/[.025]" aria-hidden="true">&amp;</div>
         <div class="reveal relative mx-auto grid max-w-site gap-14 px-5 sm:px-8 lg:grid-cols-12 lg:px-12">
           <div class="lg:col-span-7"><p class="text-[.68rem] font-semibold uppercase tracking-[.3em] text-[#c4a46a]">Start a conversation</p><h2 class="mt-8 font-display text-6xl font-medium leading-[.88] tracking-[-.04em] sm:text-8xl">What value<br />could we make <i>real?</i></h2></div>
-          <form class="grid gap-7 self-end lg:col-span-5" onsubmit="event.preventDefault(); document.getElementById('form-note').textContent='Thank you. Connect this form to your preferred email or CRM endpoint to receive enquiries.';">
+          <form class="grid gap-7 self-end lg:col-span-5" id="contact-form">
             <label class="grid gap-2 text-[.65rem] font-semibold uppercase tracking-[.2em] text-bone/60">Name<input required name="name" class="border-b border-bone/30 bg-transparent py-3 text-base normal-case tracking-normal text-bone outline-none transition-colors focus:border-[#c4a46a]" /></label>
             <label class="grid gap-2 text-[.65rem] font-semibold uppercase tracking-[.2em] text-bone/60">Email<input required type="email" name="email" class="border-b border-bone/30 bg-transparent py-3 text-base normal-case tracking-normal text-bone outline-none transition-colors focus:border-[#c4a46a]" /></label>
             <label class="grid gap-2 text-[.65rem] font-semibold uppercase tracking-[.2em] text-bone/60">How can we help?<textarea required name="message" rows="3" class="resize-none border-b border-bone/30 bg-transparent py-3 text-base normal-case tracking-normal text-bone outline-none transition-colors focus:border-[#c4a46a]"></textarea></label>
             <button class="mt-3 justify-self-start border border-[#c4a46a] px-7 py-4 text-xs font-semibold uppercase tracking-[.2em] text-bone transition-colors hover:bg-[#c4a46a] hover:text-ink" type="submit">Send enquiry</button>
             <p id="form-note" class="text-sm leading-relaxed text-bone/60" aria-live="polite"></p>
+            <p class="text-sm leading-relaxed text-bone/60">Or email us at <a href="mailto:mail@titoalai.com" class="text-bone underline underline-offset-4 transition-colors hover:text-[#c4a46a]">mail@titoalai.com</a></p>
           </form>
         </div>
       </section>
@@ -234,6 +235,17 @@
       }), { threshold: .12 });
       document.querySelectorAll('.reveal').forEach((el) => observer.observe(el));
       document.getElementById('year').textContent = new Date().getFullYear();
+    </script>
+    <script>
+      document.getElementById('contact-form').addEventListener('submit', (event) => {
+        event.preventDefault();
+        const data = new FormData(event.currentTarget);
+        const name = data.get('name').trim();
+        const subject = `Website enquiry from ${name}`;
+        const body = [data.get('message').trim(), '', `Name: ${name}`, `Email: ${data.get('email').trim()}`].join('\n').replace(/\r?\n/g, '\r\n');
+        window.location.href = `mailto:mail@titoalai.com?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+        document.getElementById('form-note').textContent = 'Your email app should now open with your enquiry. Press send there to finish.';
+      });
     </script>
   </body>
 </html>
