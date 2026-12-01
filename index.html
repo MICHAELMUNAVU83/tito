@@ -198,7 +198,8 @@
         <div class="pointer-events-none absolute -bottom-52 -right-24 font-display text-[34rem] italic leading-none text-bone/[.025]" aria-hidden="true">&amp;</div>
         <div class="reveal relative mx-auto grid max-w-site gap-14 px-5 sm:px-8 lg:grid-cols-12 lg:px-12">
           <div class="lg:col-span-7"><p class="text-[.68rem] font-semibold uppercase tracking-[.3em] text-[#c4a46a]">Start a conversation</p><h2 class="mt-8 font-display text-6xl font-medium leading-[.88] tracking-[-.04em] sm:text-8xl">What value<br />could we make <i>real?</i></h2></div>
-          <form class="grid gap-7 self-end lg:col-span-5" id="contact-form">
+          <form class="grid gap-7 self-end lg:col-span-5" id="contact-form" action="https://formsubmit.co/mail@titoalai.com" method="POST">
+            <input type="text" name="_honey" style="display:none" tabindex="-1" autocomplete="off" aria-hidden="true" />
             <label class="grid gap-2 text-[.65rem] font-semibold uppercase tracking-[.2em] text-bone/60">Name<input required name="name" class="border-b border-bone/30 bg-transparent py-3 text-base normal-case tracking-normal text-bone outline-none transition-colors focus:border-[#c4a46a]" /></label>
             <label class="grid gap-2 text-[.65rem] font-semibold uppercase tracking-[.2em] text-bone/60">Email<input required type="email" name="email" class="border-b border-bone/30 bg-transparent py-3 text-base normal-case tracking-normal text-bone outline-none transition-colors focus:border-[#c4a46a]" /></label>
             <label class="grid gap-2 text-[.65rem] font-semibold uppercase tracking-[.2em] text-bone/60">How can we help?<textarea required name="message" rows="3" class="resize-none border-b border-bone/30 bg-transparent py-3 text-base normal-case tracking-normal text-bone outline-none transition-colors focus:border-[#c4a46a]"></textarea></label>
@@ -237,14 +238,28 @@
       document.getElementById('year').textContent = new Date().getFullYear();
     </script>
     <script>
-      document.getElementById('contact-form').addEventListener('submit', (event) => {
+      document.getElementById('contact-form').addEventListener('submit', async (event) => {
         event.preventDefault();
-        const data = new FormData(event.currentTarget);
-        const name = data.get('name').trim();
-        const subject = `Website enquiry from ${name}`;
-        const body = [data.get('message').trim(), '', `Name: ${name}`, `Email: ${data.get('email').trim()}`].join('\n').replace(/\r?\n/g, '\r\n');
-        window.location.href = `mailto:mail@titoalai.com?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
-        document.getElementById('form-note').textContent = 'Your email app should now open with your enquiry. Press send there to finish.';
+        const form = event.currentTarget;
+        const note = document.getElementById('form-note');
+        const button = form.querySelector('button[type="submit"]');
+        const data = new FormData(form);
+        data.append('_subject', `Website enquiry from ${data.get('name').trim()}`);
+        data.append('_template', 'table');
+        button.disabled = true;
+        note.textContent = 'Sending…';
+        try {
+          const response = await fetch('https://formsubmit.co/ajax/mail@titoalai.com', { method: 'POST', body: data, headers: { Accept: 'application/json' } });
+          const result = await response.json();
+          if (!response.ok || String(result.success) !== 'true') throw new Error(result.message || 'Send failed');
+          form.reset();
+          note.textContent = 'Thank you. Your enquiry has been sent.';
+        } catch (error) {
+          console.error('Contact form:', error);
+          note.textContent = 'Sorry, your enquiry could not be sent. Please email mail@titoalai.com instead.';
+        } finally {
+          button.disabled = false;
+        }
       });
     </script>
   </body>
